@@ -2,6 +2,9 @@ package qa.dohatv.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
+import android.content.Context
+import android.webkit.JavascriptInterface
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -14,6 +17,36 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+
+    inner class TvBridge {
+        @JavascriptInterface
+        fun isWeakDevice(): Boolean {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val info = ActivityManager.MemoryInfo()
+            am.getMemoryInfo(info)
+            return am.isLowRamDevice || am.memoryClass <= 192 || info.totalMem < 2200L * 1024 * 1024
+        }
+
+        @JavascriptInterface
+        fun cleanMemory(): String {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val before = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
+            runOnUiThread { try { webView.clearCache(true) } catch (_: Exception) { } }
+            try {
+                am.runningAppProcesses?.forEach { p ->
+                    if (p.processName != packageName && p.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) {
+                        p.pkgList?.forEach { pkg -> if (pkg != packageName) am.killBackgroundProcesses(pkg) }
+                    }
+                }
+                am.getRunningServices(0)
+            } catch (_: Exception) { }
+            System.gc()
+            Thread.sleep(600)
+            val after = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
+            val mb = { b: Long -> b / (1024 * 1024) }
+            return "{\"before\":" + mb(before) + ",\"after\":" + mb(after) + "}"
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +75,7 @@ class MainActivity : Activity() {
                 }
             }
             webChromeClient = WebChromeClient()
+            addJavascriptInterface(TvBridge(), "AndroidTV")
         }
         setContentView(webView)
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")

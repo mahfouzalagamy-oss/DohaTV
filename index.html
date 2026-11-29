@@ -58,6 +58,18 @@
                 <audio id="quran-radio-audio" src="https://live.kwikmotion.com/qmcqatarradiolive/qatarradio/playlist.m3u8" preload="none"></audio>
                 <span id="quran-radio-status" class="sr-only" aria-live="polite"></span>
 
+                <label class="glass-control-item perf-select-control" title="وضع الأداء">
+                    <span class="control-icon">⚡</span>
+                    <select id="perf-select" class="tv-glass-input tv-nav" aria-label="وضع الأداء">
+                        <option value="auto">أداء: تلقائي</option>
+                        <option value="light">أداء: خفيف</option>
+                        <option value="normal">أداء: عادي</option>
+                    </select>
+                </label>
+                <button id="clean-memory-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="تنظيف الذاكرة">
+                    🧹 <span>تنظيف الذاكرة</span>
+                </button>
+
                 <button id="mosque-mode-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="وضع المصلى">
                     🕋 <span>وضع المصلى</span>
                 </button>

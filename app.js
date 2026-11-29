@@ -941,3 +941,53 @@ window.addEventListener('beforeunload', () => {
     const quranAudio = document.getElementById('quran-radio-audio');
     if (quranAudio) quranAudio.pause();
 });
+
+
+// Performance (light mode) and memory clean-up
+function setupPerformanceControls() {
+    const select = document.getElementById('perf-select');
+    const cleanBtn = document.getElementById('clean-memory-btn');
+    const bridge = window.AndroidTV;
+    const valid = ['auto', 'light', 'normal'];
+    const saved = localStorage.getItem('dohatv_perf');
+    const mode = valid.includes(saved) ? saved : 'auto';
+    const apply = (m) => {
+        let light = m === 'light';
+        if (m === 'auto') {
+            try { light = !!(bridge && bridge.isWeakDevice && bridge.isWeakDevice()); } catch (e) { light = false; }
+        }
+        document.body.classList.toggle('light-mode', light);
+    };
+    apply(mode);
+    if (select) {
+        select.value = mode;
+        select.addEventListener('change', () => {
+            const m = valid.includes(select.value) ? select.value : 'auto';
+            localStorage.setItem('dohatv_perf', m);
+            apply(m);
+        });
+    }
+    if (cleanBtn) {
+        cleanBtn.addEventListener('click', () => {
+            const span = cleanBtn.querySelector('span');
+            if (!bridge || !bridge.cleanMemory) {
+                if (span) span.innerText = 'متاح في التطبيق فقط';
+                return;
+            }
+            if (span) span.innerText = 'جارٍ التنظيف...';
+            setTimeout(() => {
+                let text = 'تم التنظيف';
+                try {
+                    const r = JSON.parse(bridge.cleanMemory());
+                    const freed = r.after - r.before;
+                    text = freed > 0 ? `تم تحرير ${freed} MB (متاح ${r.after} MB)` : `الذاكرة المتاحة ${r.after} MB`;
+                } catch (e) { text = 'تعذر التنظيف'; }
+                if (span) span.innerText = text;
+                setTimeout(() => { if (span) span.innerText = 'تنظيف الذاكرة'; }, 6000);
+            }, 50);
+        });
+    }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    try { document.addEventListener('DOMContentLoaded', setupPerformanceControls); } catch (e) {}
+}

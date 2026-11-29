@@ -1815,3 +1815,26 @@ body.mosque-mode-active .prayer-row .prayer-time {
         line-height: 1.2;
     }
 }
+
+
+/* Light mode: no blur, no animations, no transitions, flat shadows (weak TV boxes) */
+body.light-mode *,
+body.light-mode *::before,
+body.light-mode *::after {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-shadow: none !important;
+}
+
+body.light-mode .glass-card,
+body.light-mode .tv-header-glass {
+    box-shadow: none !important;
+}
+
+body.light-mode .app-title {
+    filter: none !important;
+}
+
+.perf-select-control .tv-glass-input { min-width: 120px; }
