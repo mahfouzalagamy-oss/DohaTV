@@ -1733,3 +1733,23 @@ body.mosque-mode-active .prayer-row .prayer-time {
 .card-products .products-caption span {
     font-size: clamp(11px, 0.9vw, 14px);
 }
+
+/* Header dhikr title — bold glowing calligraphy (user request) */
+.header-brand .app-title {
+    font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', 'Times New Roman', serif;
+    font-size: clamp(22px, 2.1vw, 34px);
+    font-weight: 700;
+    line-height: 1.5;
+    background: linear-gradient(90deg, #fff6dc 0%, #ffd977 45%, #ffefbe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.5px;
+    filter: drop-shadow(0 0 10px rgba(247, 199, 103, 0.55)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    animation: dhikr-glow 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes dhikr-glow {
+    from { filter: drop-shadow(0 0 7px rgba(247, 199, 103, 0.4)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+    to   { filter: drop-shadow(0 0 16px rgba(255, 221, 135, 0.75)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+}
