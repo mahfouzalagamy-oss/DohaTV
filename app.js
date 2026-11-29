@@ -970,21 +970,14 @@ function setupPerformanceControls() {
     if (cleanBtn) {
         cleanBtn.addEventListener('click', () => {
             const span = cleanBtn.querySelector('span');
-            if (!bridge || !bridge.cleanMemory) {
+            if (!bridge || !bridge.clearAppCache) {
                 if (span) span.innerText = 'متاح في التطبيق فقط';
                 return;
             }
-            if (span) span.innerText = 'جارٍ التنظيف...';
-            setTimeout(() => {
-                let text = 'تم التنظيف';
-                try {
-                    const r = JSON.parse(bridge.cleanMemory());
-                    const freed = r.after - r.before;
-                    text = freed > 0 ? `تم تحرير ${freed} MB (متاح ${r.after} MB)` : `الذاكرة المتاحة ${r.after} MB`;
-                } catch (e) { text = 'تعذر التنظيف'; }
-                if (span) span.innerText = text;
-                setTimeout(() => { if (span) span.innerText = 'تنظيف الذاكرة'; }, 6000);
-            }, 50);
+            let ok = false;
+            try { ok = !!bridge.clearAppCache(); } catch (e) { ok = false; }
+            if (span) span.innerText = ok ? 'تم مسح كاش التطبيق' : 'تعذر المسح';
+            setTimeout(() => { if (span) span.innerText = 'مسح كاش التطبيق'; }, 5000);
         });
     }
 }

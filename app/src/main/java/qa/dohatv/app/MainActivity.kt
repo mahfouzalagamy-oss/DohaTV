@@ -28,23 +28,9 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun cleanMemory(): String {
-            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val before = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
+        fun clearAppCache(): Boolean {
             runOnUiThread { try { webView.clearCache(true) } catch (_: Exception) { } }
-            try {
-                am.runningAppProcesses?.forEach { p ->
-                    if (p.processName != packageName && p.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) {
-                        p.pkgList?.forEach { pkg -> if (pkg != packageName) am.killBackgroundProcesses(pkg) }
-                    }
-                }
-                am.getRunningServices(0)
-            } catch (_: Exception) { }
-            System.gc()
-            Thread.sleep(600)
-            val after = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
-            val mb = { b: Long -> b / (1024 * 1024) }
-            return "{\"before\":" + mb(before) + ",\"after\":" + mb(after) + "}"
+            return true
         }
     }
 
