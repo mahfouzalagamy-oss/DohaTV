@@ -1753,3 +1753,65 @@ body.mosque-mode-active .prayer-row .prayer-time {
     from { filter: drop-shadow(0 0 7px rgba(247, 199, 103, 0.4)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
     to   { filter: drop-shadow(0 0 16px rgba(255, 221, 135, 0.75)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
 }
+
+/* Prayer list must always fit: flexible rows, viewport-scaled type */
+.header-brand .app-title {
+    font-size: clamp(20px, 1.7vw, 28px);
+    line-height: 1.35;
+}
+
+.card-prayer .prayer-list {
+    gap: clamp(3px, 0.45vh, 7px);
+}
+
+.prayer-row {
+    flex: 1 1 0;
+    min-height: 0;
+    padding-top: clamp(2px, 0.4vh, 6px);
+    padding-bottom: clamp(2px, 0.4vh, 6px);
+}
+
+.prayer-row .prayer-name {
+    font-size: clamp(12px, 2vh, 19px);
+}
+
+.prayer-row .prayer-time {
+    font-size: clamp(14px, 2.6vh, 26px);
+}
+
+.prayer-footer-box {
+    font-size: clamp(11px, 1.8vh, 16px);
+    padding-top: clamp(3px, 0.5vh, 7px);
+    padding-bottom: clamp(3px, 0.5vh, 7px);
+}
+
+/* Short screens (720p TVs): keep captions and faith lines inside their cards */
+@media (max-height: 760px) and (min-width: 901px) {
+    .card-products .products-caption {
+        padding: 3px 8px;
+    }
+
+    .card-products .products-caption strong {
+        font-size: 12px;
+    }
+
+    .card-products .products-caption span {
+        font-size: 10px;
+        line-height: 1.25;
+    }
+
+    .card-faith .faith-content-item {
+        padding: 4px 8px;
+    }
+
+    .card-faith .faith-content-item blockquote,
+    .card-faith .faith-content-item .dhikr-text {
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .card-faith .faith-content-item .sub-adhkar {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+}
