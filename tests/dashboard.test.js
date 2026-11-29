@@ -72,8 +72,8 @@ test('renders the USD rate and XAU ounce in Egyptian pounds from live source res
     await vm.runInContext('fetchFinancialRatesAndGold()', dashboard.context);
 
     assert.equal(dashboard.requestedUrls[0], 'https://api.frankfurter.dev/v2/rate/usd/egp');
-    assert.equal(dashboard.elements.get('rate-usd-egp').innerText, '٥٠.٠٠ ج.م');
-    assert.equal(dashboard.elements.get('gold-egp-ounce').innerText, '١٢٥٠٠٠.٠٠ ج.م');
+    assert.equal(dashboard.elements.get('rate-usd-egp').innerText, '50.00 ج.م');
+    assert.equal(dashboard.elements.get('gold-egp-ounce').innerText, '125000.00 ج.م');
     assert.match(dashboard.elements.get('finance-status').innerText, /المصدر/);
 });
 
@@ -85,7 +85,7 @@ test('keeps a valid exchange rate visible when the gold source is unavailable', 
 
     await vm.runInContext('fetchFinancialRatesAndGold()', dashboard.context);
 
-    assert.equal(dashboard.elements.get('rate-usd-egp').innerText, '٥١.٢٥ ج.م');
+    assert.equal(dashboard.elements.get('rate-usd-egp').innerText, '51.25 ج.م');
     assert.equal(dashboard.elements.get('gold-egp-ounce').innerText, 'غير متاح');
     assert.match(dashboard.elements.get('finance-status').innerText, /الذهب/);
 });
@@ -109,8 +109,8 @@ test('requests Doha prayer times with the verified Qatar calculation method', as
     await vm.runInContext('fetchPrayerTimes()', dashboard.context);
 
     assert.match(requestedUrl, /city=Doha&country=Qatar&method=10/);
-    assert.match(dashboard.elements.get('prayer-times-container').innerHTML, /٠٤:٢٠/);
-    assert.match(dashboard.elements.get('hijri-date-arabic').innerText, /١٤٤٨/);
+    assert.match(dashboard.elements.get('prayer-times-container').innerHTML, /04:20/);
+    assert.match(dashboard.elements.get('hijri-date-arabic').innerText, /1448/);
 });
 
 test('accepts only HTTPS audio URLs for the adhan source', () => {
@@ -188,13 +188,13 @@ test('cycles through all uploaded product photos without cropping and supports m
     const counter = dashboard.elements.get('product-gallery-count');
 
     assert.equal(image.src, slides[0].src);
-    assert.equal(counter.innerText, '١ / ١١');
+    assert.equal(counter.innerText, '1 / 11');
     assert.equal(dashboard.elements.get('product-gallery-name').innerText, slides[0].name);
     assert.equal(dashboard.elements.get('product-gallery-details').innerText, slides[0].details);
     assert.equal(dashboard.intervalCalls.at(-1).delay, 5000);
     dashboard.elements.get('product-gallery-next').listeners.click();
     assert.equal(image.src, slides[1].src);
-    assert.equal(counter.innerText, '٢ / ١١');
+    assert.equal(counter.innerText, '2 / 11');
     assert.equal(dashboard.elements.get('product-gallery-name').innerText, slides[1].name);
     assert.equal(dashboard.elements.get('product-gallery-details').innerText, slides[1].details);
     dashboard.elements.get('product-gallery-prev').listeners.click();
@@ -230,9 +230,9 @@ test('renders current weather, matching hourly readings, and correct forecast we
 
     await vm.runInContext('fetchWeatherForecast()', dashboard.context);
 
-    assert.equal(dashboard.elements.get('current-weather-temp').innerText, '🌧️ ٣٣°م');
-    assert.equal(dashboard.elements.get('weather-feels').innerText, 'المحسوسة: ٣٥°م');
-    assert.equal(dashboard.elements.get('weather-uv').innerText, 'الأشعة UV: ٢');
+    assert.equal(dashboard.elements.get('current-weather-temp').innerText, '🌧️ 33°م');
+    assert.equal(dashboard.elements.get('weather-feels').innerText, 'المحسوسة: 35°م');
+    assert.equal(dashboard.elements.get('weather-uv').innerText, 'الأشعة UV: 2');
     assert.match(dashboard.elements.get('weather-forecast').innerHTML, /الأربعاء/);
 });
 

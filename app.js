@@ -1,6 +1,11 @@
 // Global State
 let azanEnabled = true;
 let quranRadioPlaying = false;
+const RADIO_STATIONS = Object.freeze({
+    qatar: { name: 'إذاعة قطر', url: 'https://live.kwikmotion.com/qmcqatarradiolive/qatarradio/playlist.m3u8' },
+    egypt: { name: 'إذاعة مصر', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
+});
+let selectedRadioStation = localStorage.getItem('dohatv_radio_station') === 'egypt' ? 'egypt' : 'qatar';
 let mosqueModeActive = false;
 let dhikrSecondsLeft = 60;
 let dhikrIndex = 0;
@@ -47,8 +52,8 @@ const PRODUCT_SLIDES = Object.freeze([
 
 function toArabicDigits(str) {
     if (str === null || str === undefined) return '';
-    const numMap = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
-    return String(str).replace(/[0-9]/g, w => numMap[w]);
+    const eastern = '٠١٢٣٤٥٦٧٨٩';
+    return String(str).replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
 }
 
 function toMinutesFromTime(timeStr) {
@@ -618,37 +623,68 @@ function setupMosqueAndRadioControls() {
     const quranBtn = document.getElementById('quran-radio-btn');
     const quranAudio = document.getElementById('quran-radio-audio');
     const quranStatus = document.getElementById('quran-radio-status');
+    const stationSelect = document.getElementById('quran-radio-station-select');
+
+    const currentStation = () => RADIO_STATIONS[selectedRadioStation] || RADIO_STATIONS.qatar;
+
+    if (stationSelect) {
+        stationSelect.value = selectedRadioStation;
+        stationSelect.addEventListener('change', () => {
+            selectedRadioStation = RADIO_STATIONS[stationSelect.value] ? stationSelect.value : 'qatar';
+            localStorage.setItem('dohatv_radio_station', selectedRadioStation);
+            if (quranAudio) {
+                quranAudio.src = currentStation().url;
+            }
+            const span = quranBtn ? quranBtn.querySelector('span') : null;
+            if (quranRadioPlaying && quranAudio) {
+                if (quranStatus) quranStatus.innerText = `جارٍ الاتصال ببث ${currentStation().name}...`;
+                quranAudio.load();
+                quranAudio.play().then(() => {
+                    if (span) span.innerText = `${currentStation().name}: تعمل`;
+                    if (quranStatus) quranStatus.innerText = `${currentStation().name} تعمل.`;
+                }).catch(() => {
+                    quranRadioPlaying = false;
+                    if (span) span.innerText = 'تشغيل الإذاعة';
+                    if (quranStatus) quranStatus.innerText = `تعذر تشغيل بث ${currentStation().name}.`;
+                    if (quranBtn) quranBtn.classList.remove('active');
+                });
+            } else if (quranStatus) {
+                quranStatus.innerText = `تم اختيار ${currentStation().name}.`;
+            }
+        });
+    }
 
     if (quranBtn && quranAudio) {
         quranAudio.volume = 1;
+        quranAudio.src = currentStation().url;
         quranAudio.addEventListener('error', () => {
             quranRadioPlaying = false;
             const span = quranBtn.querySelector('span');
-            if (span) span.innerText = 'إذاعة قطر: تعذر الاتصال';
-            if (quranStatus) quranStatus.innerText = 'تعذر الاتصال بالبث الرسمي لإذاعة قطر.';
+            if (span) span.innerText = 'تشغيل الإذاعة';
+            if (quranStatus) quranStatus.innerText = `تعذر الاتصال ببث ${currentStation().name}.`;
             quranBtn.classList.remove('active');
         });
         quranBtn.addEventListener('click', () => {
             quranRadioPlaying = !quranRadioPlaying;
             const span = quranBtn.querySelector('span');
             if (quranRadioPlaying) {
-                if (quranStatus) quranStatus.innerText = 'جارٍ الاتصال بالبث الرسمي لإذاعة قطر...';
+                if (quranStatus) quranStatus.innerText = `جارٍ الاتصال ببث ${currentStation().name}...`;
                 quranAudio.load();
                 quranAudio.play().then(() => {
-                    if (span) span.innerText = 'إذاعة قطر: تعمل';
-                    if (quranStatus) quranStatus.innerText = 'إذاعة قطر الرسمية تعمل.';
+                    if (span) span.innerText = `${currentStation().name}: تعمل`;
+                    if (quranStatus) quranStatus.innerText = `${currentStation().name} تعمل.`;
                     quranBtn.classList.add('active');
                 }).catch(() => {
                     quranRadioPlaying = false;
-                    if (span) span.innerText = 'إذاعة قطر: تعذر الاتصال';
-                    if (quranStatus) quranStatus.innerText = 'تعذر تشغيل البث الرسمي لإذاعة قطر.';
+                    if (span) span.innerText = 'تشغيل الإذاعة';
+                    if (quranStatus) quranStatus.innerText = `تعذر تشغيل بث ${currentStation().name}.`;
                     quranBtn.classList.remove('active');
                 });
             } else {
                 quranAudio.pause();
                 quranAudio.currentTime = 0;
-                if (span) span.innerText = 'إذاعة قطر الرسمية';
-                if (quranStatus) quranStatus.innerText = 'تم إيقاف إذاعة قطر.';
+                if (span) span.innerText = 'تشغيل الإذاعة';
+                if (quranStatus) quranStatus.innerText = `تم إيقاف ${currentStation().name}.`;
                 quranBtn.classList.remove('active');
             }
         });
@@ -673,27 +709,23 @@ function setupMosqueAndRadioControls() {
 }
 
 function setupThemeAndAudioControls() {
-    const themeBtns = document.querySelectorAll('.theme-btn');
-    const savedTheme = localStorage.getItem('dohatv_theme') || 'theme-glass';
+    const themeSelect = document.getElementById('theme-select');
+    const validThemes = ['theme-glass', 'theme-dark', 'theme-islamic'];
+    const savedTheme = validThemes.includes(localStorage.getItem('dohatv_theme'))
+        ? localStorage.getItem('dohatv_theme')
+        : 'theme-glass';
 
     document.body.classList.remove('theme-glass', 'theme-dark', 'theme-islamic');
     document.body.classList.add(savedTheme);
-    themeBtns.forEach(btn => {
-        if (btn.getAttribute('data-theme') === savedTheme) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
-
-        btn.addEventListener('click', () => {
-            const selectedTheme = btn.getAttribute('data-theme');
+    if (themeSelect) {
+        themeSelect.value = savedTheme;
+        themeSelect.addEventListener('change', () => {
+            const selectedTheme = validThemes.includes(themeSelect.value) ? themeSelect.value : 'theme-glass';
             document.body.classList.remove('theme-glass', 'theme-dark', 'theme-islamic');
             document.body.classList.add(selectedTheme);
-            themeBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
             localStorage.setItem('dohatv_theme', selectedTheme);
         });
-    });
+    }
 
     const azanBtn = document.getElementById('azan-toggle-btn');
     if (azanBtn) {

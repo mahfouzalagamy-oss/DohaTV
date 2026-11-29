@@ -33,15 +33,24 @@
                     ▶ <span>تجربة الأذان</span>
                 </button>
 
-                <div class="glass-control-item theme-group" tabindex="0">
+                <label class="glass-control-item theme-select-control" title="اختر نمط العرض">
                     <span class="control-icon">🎨</span>
-                    <button class="glass-btn theme-btn active tv-nav" data-theme="theme-glass" tabindex="0">زجاجي</button>
-                    <button class="glass-btn theme-btn tv-nav" data-theme="theme-dark" tabindex="0">داكن</button>
-                    <button class="glass-btn theme-btn tv-nav" data-theme="theme-islamic" tabindex="0">إسلامي</button>
-                </div>
+                    <select id="theme-select" class="tv-glass-input tv-nav" aria-label="اختيار نمط العرض">
+                        <option value="theme-glass">زجاجي</option>
+                        <option value="theme-dark">داكن</option>
+                        <option value="theme-islamic">إسلامي</option>
+                    </select>
+                </label>
 
-                <button id="quran-radio-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="البث المباشر الرسمي لإذاعة قطر">
-                    📻 <span>إذاعة قطر الرسمية</span>
+                <label class="glass-control-item radio-station-control" title="اختر محطة الإذاعة">
+                    <span class="control-icon">📻</span>
+                    <select id="quran-radio-station-select" class="tv-glass-input tv-nav" aria-label="اختيار محطة الإذاعة">
+                        <option value="qatar">إذاعة قطر</option>
+                        <option value="egypt">إذاعة مصر</option>
+                    </select>
+                </label>
+                <button id="quran-radio-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="تشغيل أو إيقاف البث المباشر للمحطة المختارة">
+                    ▶ <span>تشغيل الإذاعة</span>
                 </button>
                 <audio id="quran-radio-audio" src="https://live.kwikmotion.com/qmcqatarradiolive/qatarradio/playlist.m3u8" preload="none"></audio>
                 <span id="quran-radio-status" class="sr-only" aria-live="polite"></span>
@@ -62,33 +71,33 @@
             <section class="glass-card card-clock tv-nav-card" tabindex="0">
                 <div class="clock-analog-wrap">
                     <div class="analog-clock" aria-label="الساعة">
-                        <span class="clock-number number-12">١٢</span>
-                        <span class="clock-number number-1">١</span>
-                        <span class="clock-number number-2">٢</span>
-                        <span class="clock-number number-3">٣</span>
-                        <span class="clock-number number-4">٤</span>
-                        <span class="clock-number number-5">٥</span>
-                        <span class="clock-number number-6">٦</span>
-                        <span class="clock-number number-7">٧</span>
-                        <span class="clock-number number-8">٨</span>
-                        <span class="clock-number number-9">٩</span>
-                        <span class="clock-number number-10">١٠</span>
-                        <span class="clock-number number-11">١١</span>
+                        <span class="clock-number number-12">12</span>
+                        <span class="clock-number number-1">1</span>
+                        <span class="clock-number number-2">2</span>
+                        <span class="clock-number number-3">3</span>
+                        <span class="clock-number number-4">4</span>
+                        <span class="clock-number number-5">5</span>
+                        <span class="clock-number number-6">6</span>
+                        <span class="clock-number number-7">7</span>
+                        <span class="clock-number number-8">8</span>
+                        <span class="clock-number number-9">9</span>
+                        <span class="clock-number number-10">10</span>
+                        <span class="clock-number number-11">11</span>
                         <span id="analog-hour" class="hand hour-hand"></span>
                         <span id="analog-minute" class="hand minute-hand"></span>
                         <span id="analog-second" class="hand second-hand"></span>
                         <span class="clock-center"></span>
                     </div>
                 </div>
-                <div class="clock-display-arabic" id="large-clock">٠١:٢٥:٢٠ ص</div>
+                <div class="clock-display-arabic" id="large-clock">01:25:20 ص</div>
                 <div class="date-details-arabic">
                     <div id="arabic-day-name" class="day-text">الأربعاء</div>
-                    <div id="hijri-date-arabic" class="date-text hijri">١٧ جمادى الأولى ١٤٤٨ هـ</div>
-                    <div id="gregorian-date-arabic" class="date-text">٢٨ أكتوبر ٢٠٢٦ م</div>
+                    <div id="hijri-date-arabic" class="date-text hijri">17 جمادى الأولى 1448 هـ</div>
+                    <div id="gregorian-date-arabic" class="date-text">28 أكتوبر 2026 م</div>
                 </div>
                 <div class="clock-ramadan" id="ramadan-countdown-days">
                     <span class="clock-ramadan-icon" aria-hidden="true">🌙</span>
-                    <span class="days-count" id="ramadan-days-value">١١٤</span>
+                    <span class="days-count" id="ramadan-days-value">114</span>
                     <span class="days-label">يوماً على رمضان</span>
                 </div>
             </section>
@@ -132,7 +141,7 @@
                 <div class="card-header">
                     <span class="card-icon">📖</span>
                     <h3>زاد المؤمن (آية وحديث وذكر اليوم)</h3>
-                    <span id="dhikr-timer" class="dhikr-timer-badge">٦٠ ثانية</span>
+                    <span id="dhikr-timer" class="dhikr-timer-badge">60 ثانية</span>
                 </div>
                 <div class="faith-content-list">
                     <article class="faith-content-item faith-ayah">
@@ -179,7 +188,7 @@
                 <div class="products-gallery" id="products-gallery">
                     <img id="product-showcase-image" class="product-showcase-image" src="assets/products/keto-coffee-box.jpg" alt="قهوة كيتو من Naturadiet">
                     <button class="product-gallery-control product-gallery-prev tv-nav" type="button" aria-label="عرض صورة المنتج السابقة">‹</button>
-                    <span id="product-gallery-count" class="product-gallery-count" aria-live="polite">١ / ١١</span>
+                    <span id="product-gallery-count" class="product-gallery-count" aria-live="polite">1 / 11</span>
                     <button class="product-gallery-control product-gallery-next tv-nav" type="button" aria-label="عرض صورة المنتج التالية">›</button>
                     <div class="products-empty-state" id="products-empty-state" hidden>
                         <span class="products-empty-icon" aria-hidden="true">▧</span>
@@ -189,7 +198,7 @@
                 </div>
                 <div class="products-caption" aria-live="polite">
                     <strong id="product-gallery-name">قهوة كيتو — Naturadiet</strong>
-                    <span id="product-gallery-details">مزيج ٥ في ١؛ تذكر العبوة MCT وجذر الماكا والقهوة الخضراء والألياف وشاي الماتشا.</span>
+                    <span id="product-gallery-details">مزيج 5 في 1؛ تذكر العبوة MCT وجذر الماكا والقهوة الخضراء والألياف وشاي الماتشا.</span>
                 </div>
             </section>
         </main>
@@ -197,7 +206,7 @@
 
     <div id="screensaver-overlay" class="screensaver-mode" style="display: none;">
         <div class="screensaver-content">
-            <div class="screensaver-clock" id="screensaver-clock">٠٠:٠٠</div>
+            <div class="screensaver-clock" id="screensaver-clock">00:00</div>
             <div class="screensaver-date" id="screensaver-date">--</div>
             <div class="screensaver-msg">اضغط أي زر في ريموت التلفزيون للعودة إلى اللوحة</div>
         </div>
