@@ -1532,3 +1532,204 @@ body.mosque-mode-active .card-prayer {
     border-color: rgba(247, 199, 103, 0.8);
     box-shadow: 0 22px 52px rgba(7, 42, 31, 0.5);
 }
+
+/* ============================================================
+   Round 2 — fill the screen and the cards (user feedback):
+   bigger bolder type, content stretches to fill each card,
+   Ramadan merged into the clock card, prayer card becomes a
+   vertical mosque-clock list (Fajr..Isha + Sunrise).
+   ============================================================ */
+
+/* Second row: three equal cards, no leftover hole */
+.card-faith,
+.card-finance,
+.card-products {
+    grid-column: span 4;
+}
+
+/* Short screens: two rows now that Ramadan merged into the clock */
+@media (max-height: 760px) and (min-width: 901px) {
+    .tv-grid-glass {
+        grid-template-rows: repeat(2, minmax(165px, auto));
+    }
+}
+
+/* Ramadan line inside the clock card */
+.clock-ramadan {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 14px;
+    border: 1px solid rgba(247, 199, 103, 0.45);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(44, 29, 99, 0.55), rgba(80, 53, 159, 0.4));
+    box-shadow: 0 0 18px rgba(80, 53, 159, 0.35);
+}
+
+.clock-ramadan .clock-ramadan-icon {
+    font-size: clamp(14px, 1.1vw, 18px);
+}
+
+.clock-ramadan .days-count {
+    font-size: clamp(18px, 1.5vw, 26px);
+    font-weight: 900;
+    color: var(--accent-gold-strong);
+    text-shadow: 0 0 14px rgba(247, 199, 103, 0.4);
+}
+
+.clock-ramadan .days-label {
+    font-size: clamp(12px, 1vw, 16px);
+    font-weight: 800;
+    color: #f6ecd4;
+}
+
+/* Prayer card: vertical mosque-clock list filling the card */
+.card-prayer .prayer-list {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: clamp(4px, 0.5vh, 8px);
+    margin-top: 4px;
+}
+
+.prayer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: clamp(4px, 0.6vh, 8px) clamp(10px, 1vw, 16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: rgba(5, 9, 18, 0.38);
+    transition: all 0.3s ease;
+}
+
+.prayer-row .prayer-name {
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: 800;
+    color: #f2f6ff;
+}
+
+.prayer-row .prayer-time {
+    font-size: clamp(18px, 1.75vw, 28px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--accent-gold-strong);
+    text-shadow: 0 0 14px rgba(247, 199, 103, 0.45);
+    direction: ltr;
+}
+
+.prayer-row.next {
+    border-color: rgba(90, 214, 255, 0.85);
+    background: linear-gradient(135deg, rgba(90, 214, 255, 0.2), rgba(90, 214, 255, 0.08));
+    box-shadow: 0 0 20px rgba(90, 214, 255, 0.25);
+}
+
+.prayer-row.active {
+    border-color: rgba(53, 211, 154, 0.85);
+    background: linear-gradient(135deg, rgba(53, 211, 154, 0.26), rgba(16, 185, 129, 0.18));
+}
+
+.prayer-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.prayer-footer-box {
+    padding: clamp(5px, 0.7vh, 9px) 8px;
+    border: 1px solid rgba(247, 199, 103, 0.5);
+    border-radius: 12px;
+    background: rgba(5, 9, 18, 0.5);
+    color: var(--accent-gold-strong);
+    font-size: clamp(12px, 1.05vw, 17px);
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+}
+
+body.mosque-mode-active .prayer-row .prayer-time {
+    font-size: clamp(20px, 2.1vw, 32px);
+}
+
+/* Weather card: forecast stretches to fill, bigger bolder type */
+.card-weather .weather-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    align-items: stretch;
+}
+
+.card-weather .weather-day-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.card-weather .weather-day-title {
+    font-size: clamp(12px, 1vw, 17px);
+    font-weight: 800;
+    color: #fff3df;
+}
+
+.card-weather .weather-temp {
+    font-size: clamp(14px, 1.3vw, 22px);
+    font-weight: 900;
+}
+
+.card-weather .weather-meta-row {
+    font-size: clamp(12px, 1vw, 16px);
+    font-weight: 700;
+    color: #fff3df;
+}
+
+/* Finance card: boxes stretch to fill, much bigger values */
+.card-finance .finance-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: 1fr;
+    align-items: stretch;
+}
+
+.card-finance .finance-box {
+    justify-content: center;
+    gap: 10px;
+}
+
+.card-finance .finance-label {
+    font-size: clamp(12px, 1.05vw, 17px);
+    font-weight: 700;
+    color: #f7efd9;
+}
+
+.card-finance .finance-value {
+    font-size: clamp(17px, 1.7vw, 28px);
+    font-weight: 900;
+}
+
+/* Faith card: slightly larger text */
+.card-faith .faith-content-item blockquote,
+.card-faith .faith-content-item .dhikr-text {
+    font-size: clamp(13px, 1.05vw, 18px);
+    font-weight: 700;
+}
+
+.card-faith .faith-item-label {
+    font-size: clamp(12px, 0.95vw, 15px);
+}
+
+/* Products caption a touch bigger */
+.card-products .products-caption strong {
+    font-size: clamp(13px, 1.05vw, 17px);
+}
+
+.card-products .products-caption span {
+    font-size: clamp(11px, 0.9vw, 14px);
+}

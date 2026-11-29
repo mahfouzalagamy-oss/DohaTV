@@ -86,6 +86,11 @@
                     <div id="hijri-date-arabic" class="date-text hijri">١٧ جمادى الأولى ١٤٤٨ هـ</div>
                     <div id="gregorian-date-arabic" class="date-text">٢٨ أكتوبر ٢٠٢٦ م</div>
                 </div>
+                <div class="clock-ramadan" id="ramadan-countdown-days">
+                    <span class="clock-ramadan-icon" aria-hidden="true">🌙</span>
+                    <span class="days-count" id="ramadan-days-value">١١٤</span>
+                    <span class="days-label">يوماً على رمضان</span>
+                </div>
             </section>
 
             <section class="glass-card card-prayer tv-nav-card" tabindex="0">
@@ -96,8 +101,12 @@
                     <span id="prayer-data-status" class="data-freshness" aria-live="polite">بانتظار التحديث</span>
                 </div>
                 <div id="friday-banner" class="friday-special-banner" style="display:none;">✨ الجمعة مباركة: سورة الكهف، كثرة الصلاة على النبي ﷺ</div>
-                <div id="prayer-times-container" class="prayer-grid">
+                <div id="prayer-times-container" class="prayer-list">
                     <span>جاري حساب الأوقات...</span>
+                </div>
+                <div class="prayer-footer">
+                    <div class="prayer-footer-box" id="prayer-footer-next">الأذان التالي: ...</div>
+                    <div class="prayer-footer-box" id="prayer-footer-temp">الحرارة: ...</div>
                 </div>
                 <div id="prayer-alert-banner" class="prayer-alert" style="display:none;"></div>
             </section>
@@ -181,17 +190,6 @@
                 <div class="products-caption" aria-live="polite">
                     <strong id="product-gallery-name">قهوة كيتو — Naturadiet</strong>
                     <span id="product-gallery-details">مزيج ٥ في ١؛ تذكر العبوة MCT وجذر الماكا والقهوة الخضراء والألياف وشاي الماتشا.</span>
-                </div>
-            </section>
-
-            <section class="glass-card card-ramadan tv-nav-card" tabindex="0" aria-label="العد التنازلي لرمضان">
-                <div class="card-header">
-                    <span class="card-icon">🌙</span>
-                    <h3>رمضان</h3>
-                </div>
-                <div class="ramadan-days-only" id="ramadan-countdown-days">
-                    <span class="days-count" id="ramadan-days-value">١١٤</span>
-                    <span class="days-label">يوماً متبقياً</span>
                 </div>
             </section>
         </main>

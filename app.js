@@ -5,6 +5,7 @@ let mosqueModeActive = false;
 let dhikrSecondsLeft = 60;
 let dhikrIndex = 0;
 let prayerTimings = null;
+let currentDohaTempText = '';
 let lastWeatherData = null;
 let idleTimer = null;
 const IDLE_LIMIT = 15 * 60 * 1000;
@@ -264,6 +265,14 @@ function updateRamadanCountdownDays(now) {
     }
 }
 
+
+function updatePrayerFooterTemp() {
+    const footerTempEl = document.getElementById('prayer-footer-temp');
+    if (footerTempEl && currentDohaTempText) {
+        footerTempEl.innerText = `الحرارة: ${currentDohaTempText}`;
+    }
+}
+
 function getDayOfYear() {
     const now = new Date();
     const start = new Date(now.getFullYear(), 0, 0);
@@ -406,18 +415,19 @@ function renderPrayerTimes() {
 
     const prayers = [
         { key: 'Fajr', name: 'الفجر', time: prayerTimings.Fajr },
+        { key: 'Sunrise', name: 'الشروق', time: prayerTimings.Sunrise },
         { key: 'Dhuhr', name: 'الظهر', time: prayerTimings.Dhuhr },
         { key: 'Asr', name: 'العصر', time: prayerTimings.Asr },
         { key: 'Maghrib', name: 'المغرب', time: prayerTimings.Maghrib },
         { key: 'Isha', name: 'العشاء', time: prayerTimings.Isha }
-    ];
+    ].filter(p => typeof p.time === 'string' && p.time.length > 0);
 
     let html = '';
     prayers.forEach(p => {
         html += `
-            <div class="prayer-box" id="prayer-box-${p.key}">
-                <div class="prayer-name">${p.name}</div>
-                <div class="prayer-time">${toArabicDigits(p.time)}</div>
+            <div class="prayer-row" id="prayer-box-${p.key}">
+                <span class="prayer-name">${p.name}</span>
+                <span class="prayer-time">${toArabicDigits(p.time)}</span>
             </div>
         `;
     });
@@ -477,6 +487,10 @@ function checkCurrentAndNextPrayer(now) {
                 timerEl.innerText = `الصلاة القادمة: ${nextPrayer.name} (${toArabicDigits(nextPrayer.time)})`;
                 timerEl.style.borderColor = 'rgba(0, 229, 255, 0.3)';
             }
+        }
+        const footerNextEl = document.getElementById('prayer-footer-next');
+        if (footerNextEl) {
+            footerNextEl.innerText = `الأذان التالي: ${nextPrayer.name} ${toArabicDigits(nextPrayer.time)}`;
         }
     }
 
@@ -544,6 +558,8 @@ async function fetchWeatherForecast() {
         const tempStr = `${getWeatherIcon(data.current_weather.weathercode)} ${toArabicDigits(Math.round(data.current_weather.temperature))}°م`;
         const weatherTempEl = document.getElementById('current-weather-temp');
         if (weatherTempEl) weatherTempEl.innerText = tempStr;
+        currentDohaTempText = `${toArabicDigits(Math.round(data.current_weather.temperature))}°م`;
+        updatePrayerFooterTemp();
 
         if (Number.isFinite(data.current_weather.windspeed)) {
             const windStr = `الرياح: ${toArabicDigits(Math.round(data.current_weather.windspeed))} كم/س`;
