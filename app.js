@@ -119,9 +119,9 @@ function syncAnalogClock(now) {
     const minuteDeg = (minutes + seconds / 60) * 6;
     const secondDeg = seconds * 6;
 
-    hourEl.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
-    minuteEl.style.transform = `translateX(-50%) rotate(${minuteDeg}deg)`;
-    secondEl.style.transform = `translateX(-50%) rotate(${secondDeg}deg)`;
+    hourEl.style.transform = `rotate(${hourDeg}deg)`;
+    minuteEl.style.transform = `rotate(${minuteDeg}deg)`;
+    secondEl.style.transform = `rotate(${secondDeg}deg)`;
 }
 
 function initDashboard() {
