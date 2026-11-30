@@ -1,6 +1,7 @@
-const CACHE = 'dohatv-static-v6';
+const CACHE = 'dohatv-static-v7';
 const SHELL = [
   './', './index.html', './styles.css', './app.js?v=4', './manifest.webmanifest', './favicon.svg', './doha-skyline.svg',
+  './fonts/amiri-arabic.woff2', './fonts/amiri-latin.woff2',
   './assets/products/keto-coffee-box.jpg', './assets/products/matcha-tea.jpg',
   './assets/products/dnpr-chocolate-boxes.jpg', './assets/products/dnpr-lite-chocolate.jpg',
   './assets/products/coffee-and-chocolate.jpg', './assets/products/perfect-plus.jpg',

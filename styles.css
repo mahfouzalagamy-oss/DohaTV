@@ -1953,3 +1953,69 @@ body.light-mode .app-title {
     .card-faith blockquote, .card-faith .dhikr-text { font-size: 14px; font-size: clamp(12px, 1.9vh, 18px); line-height: 1.45; }
     .card-faith .sub-adhkar:empty { display: none; }
 }
+
+/* ===== v1.11: bundled font (offline) + content-proportional grid ===== */
+@font-face { font-family: 'Amiri'; font-weight: 700; font-style: normal; font-display: swap;
+  src: url('fonts/amiri-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Amiri'; font-weight: 700; font-style: normal; font-display: swap;
+  src: url('fonts/amiri-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+    .tv-grid-glass {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: repeat(12, minmax(0, 1fr));
+    }
+    /* right column: clock (short) over prayer times (tall list) */
+    .card-clock    { grid-area: 1 / 1 / 6 / 5; }
+    .card-prayer   { grid-area: 6 / 1 / 13 / 5; }
+    /* middle: products large, adhkar wide strip under it */
+    .card-products { grid-area: 1 / 5 / 9 / 10; }
+    .card-faith    { grid-area: 9 / 5 / 13 / 13; }
+    /* left column: weather and prices, compact */
+    .card-weather  { grid-area: 1 / 10 / 5 / 13; }
+    .card-finance  { grid-area: 5 / 10 / 9 / 13; }
+
+    .card-clock .analog-clock { width: 22vh; width: clamp(110px, 24vh, 220px); }
+    .card-clock .clock-display-arabic { font-size: 26px; font-size: clamp(26px, 2.9vw, 50px); }
+
+    /* weather: vertical list of days */
+    .card-weather .weather-grid { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 3px; }
+    .card-weather .weather-day-box { flex-direction: row; justify-content: space-between; padding: 0 10px; gap: 8px; }
+    .card-weather .weather-day-title { font-size: 14px; font-size: clamp(13px, 1.1vw, 18px); }
+    .card-weather .weather-temp { font-size: 14px; font-size: clamp(13px, 1.15vw, 19px); }
+    .card-weather .weather-meta-row { font-size: 11px; font-size: clamp(11px, 0.85vw, 14px); }
+
+    /* prices: stacked rows */
+    .card-finance .finance-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 6px; flex: 1 1 auto; min-height: 0; }
+    .card-finance .finance-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 6px; }
+    .card-finance .finance-value, .card-finance .finance-box strong { font-size: 22px; font-size: clamp(20px, 1.9vw, 32px); }
+
+    /* adhkar: three items side by side */
+    .card-faith .faith-content-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; gap: 8px; }
+    .card-faith blockquote, .card-faith .dhikr-text { font-size: 15px; font-size: clamp(13px, 2.1vh, 21px); line-height: 1.5; }
+
+    /* products: big image, readable caption */
+    .card-products .products-caption strong { font-size: 18px; font-size: clamp(17px, 1.5vw, 26px); }
+    .card-products .products-caption span { font-size: 13px; font-size: clamp(13px, 1.05vw, 17px); -webkit-line-clamp: 2; }
+}
+
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+    .card-weather  { grid-area: 1 / 10 / 6 / 13; }
+    .card-finance  { grid-area: 6 / 10 / 9 / 13; }
+    .card-finance .finance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .card-finance .finance-box { padding: 2px 4px; font-size: 12px; }
+    .card-finance .finance-value, .card-finance .finance-box strong { font-size: 17px; font-size: clamp(16px, 1.45vw, 26px); }
+    .card-finance .finance-status { font-size: 10px; }
+    .card-weather .card-header, .card-finance .card-header { padding-top: 4px; padding-bottom: 4px; }
+}
+
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) and (max-height: 740px) {
+    /* 720p TVs: prices as two single-line rows so values never clip */
+    .card-finance .finance-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+    .card-finance .finance-box { flex-direction: row; justify-content: space-between; padding: 0 10px; }
+    .card-finance .finance-label { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-finance .finance-value, .card-finance .finance-box strong { font-size: 14px; white-space: nowrap; }
+    .card-finance .finance-status { display: none; }
+}
