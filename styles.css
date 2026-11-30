@@ -1838,3 +1838,43 @@ body.light-mode .app-title {
 }
 
 .perf-select-control .tv-glass-input { min-width: 120px; }
+
+
+/* ===== v1.9: robust layout on real TVs (older WebView, 1366x768 etc.) ===== */
+.tv-container { height: 100vh; box-sizing: border-box; }
+.tv-grid-glass { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.glass-card { min-height: 0; }
+
+/* Prayer card: rows can never collapse; fixed fallbacks before clamp() */
+.card-prayer .prayer-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; justify-content: space-between; gap: 4px; }
+.prayer-row { flex: 1 0 auto; min-height: 26px; padding: 3px 12px; box-sizing: border-box; }
+.prayer-row .prayer-name { font-size: 17px; font-size: clamp(15px, 1.35vw, 22px); line-height: 1.2; }
+.prayer-row .prayer-time { font-size: 20px; font-size: clamp(18px, 1.7vw, 28px); line-height: 1.2; }
+.prayer-footer-box { font-size: 14px; font-size: clamp(13px, 1.1vw, 18px); }
+.card-prayer .card-header { flex-wrap: wrap; gap: 4px 8px; }
+.card-prayer .badge-glass { font-size: 13px; max-width: 100%; white-space: normal; }
+
+/* Weather card: larger readable text, nothing clipped */
+.weather-meta-row { font-size: 14px; font-size: clamp(13px, 1.05vw, 17px); }
+.card-weather .weather-grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
+.weather-day-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; overflow: hidden; }
+.weather-day-title { font-size: 14px; font-size: clamp(13px, 1.05vw, 18px); font-weight: 800; white-space: nowrap; }
+.weather-temp { font-size: 15px; font-size: clamp(14px, 1.2vw, 20px); font-weight: 800; white-space: nowrap; direction: ltr; }
+.card-weather .badge-glass { font-size: 14px; }
+
+/* D-pad: instant, light focus feedback */
+.tv-nav, .glass-control-item, .glass-card { transition: border-color 0.1s, box-shadow 0.1s, background 0.1s, transform 0.1s; }
+.tv-nav:focus, .glass-control-item:focus { transform: none; outline: 3px solid #5ad6ff; outline-offset: 2px; }
+.glass-card:focus, .tv-nav-card:focus { transform: none; outline: 3px solid #5ad6ff; outline-offset: -3px; }
+
+/* v1.9 fit pass: six prayer rows always fit inside the card */
+.card-prayer .card-header { flex-wrap: nowrap; gap: 6px; }
+.card-prayer .card-header h3 { font-size: 15px; font-size: clamp(14px, 1.2vw, 19px); white-space: nowrap; }
+.card-prayer .badge-glass { white-space: nowrap; font-size: 12px; font-size: clamp(11px, 0.9vw, 14px); flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.card-prayer .data-freshness { font-size: 10px; margin: 0; white-space: nowrap; }
+.card-prayer .prayer-list { gap: 3px; }
+.prayer-row { flex: 1 1 0; min-height: 20px; padding: 0 12px; }
+.prayer-row .prayer-name { font-size: 15px; font-size: clamp(13px, 2.3vh, 20px); }
+.prayer-row .prayer-time { font-size: 18px; font-size: clamp(15px, 2.7vh, 26px); }
+.prayer-footer { margin-top: 4px; }
+.prayer-footer-box { padding: 3px 8px; font-size: 13px; font-size: clamp(12px, 1.8vh, 16px); }

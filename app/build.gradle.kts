@@ -13,8 +13,8 @@ android {
         applicationId = "qa.dohatv.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     compileOptions {
@@ -30,7 +30,7 @@ dependencies {
 
 val syncWebAssets by tasks.registering(Copy::class) {
     from(rootProject.projectDir) {
-        include("index.html", "styles.css", "app.js", "manifest.webmanifest", "favicon.svg", "sw.js", "doha-skyline.svg", "assets/products/**")
+        include("index.html", "styles.css", "app.js", "hls.min.js", "manifest.webmanifest", "favicon.svg", "sw.js", "doha-skyline.svg", "assets/products/**")
     }
     into(layout.projectDirectory.dir("src/main/assets"))
 }

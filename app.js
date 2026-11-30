@@ -19,23 +19,20 @@ const WEATHER_REFRESH_MS = 30 * 60 * 1000;
 const PRAYER_REFRESH_MS = 6 * 60 * 60 * 1000;
 const ADHAN_REPOSITORY_URL = 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/';
 const ADHAN_SOURCES = Object.freeze({
-    egypt: {
-        label: 'مصر — عبد الباسط عبد الصمد',
-        file: 'Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3'
-    },
     makkah: {
-        label: 'مكة المكرمة — أذان الفجر',
+        label: 'مكة المكرمة',
         file: 'Adhan_Fajr_Al_Haram_Al_Maki_(أذان_الفجر_الحرم_المكي).mp3'
     },
     madinah: {
-        label: 'المدينة المنورة — أذان الحرم',
+        label: 'المدينة المنورة',
         file: 'Adhan_Al_Haram_Al_Madani_-_Al_Madinah_1_(أذان_الحرم_المدني_-_المدينة_المنورة).mp3'
     },
-    qatar: {
-        label: 'قطر — أحمد العمادي',
-        file: 'Ahmad_Al_Amade_1_-_Qatar_(أحمد_العمادي_-_قطر).mp3'
+    egypt: {
+        label: 'عبد الباسط عبد الصمد',
+        file: 'Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3'
     }
 });
+
 const PRODUCT_SLIDES = Object.freeze([
     { src: 'assets/products/keto-coffee-box.jpg', alt: 'علبة قهوة كيتو من Naturadiet', name: 'قهوة كيتو — Naturadiet', details: 'مزيج ٥ في ١؛ تذكر العبوة: MCT، جذر الماكا، القهوة الخضراء، الألياف، وشاي الماتشا.' },
     { src: 'assets/products/matcha-tea.jpg', alt: 'علبة شاي ماتشا من Naturadiet', name: 'شاي ماتشا — Naturadiet', details: 'شاي ماتشا في أكياس فردية؛ الوزن الظاهر على العبوة ١٫٥ جم.' },
@@ -90,16 +87,8 @@ function getAdhanSourceUrl(sourceId) {
 
 function getSelectedAdhanUrl() {
     const sourceSelect = document.getElementById('adhan-source-select');
-    if (!sourceSelect) {
-        const legacyInput = document.getElementById('adhan-source-input');
-        return normalizeHttpsUrl(legacyInput?.value?.trim() || '');
-    }
-
-    if (sourceSelect.value === 'custom') {
-        const customInput = document.getElementById('adhan-custom-source-input');
-        return normalizeHttpsUrl(customInput?.value?.trim() || '');
-    }
-    return getAdhanSourceUrl(sourceSelect.value);
+    const id = sourceSelect && ADHAN_SOURCES[sourceSelect.value] ? sourceSelect.value : 'makkah';
+    return getAdhanSourceUrl(id);
 }
 
 const rotatingDhikrList = [
@@ -530,7 +519,7 @@ function triggerPrayerAlert(prayerName) {
             const source = getSelectedAdhanUrl();
             const status = document.getElementById('azan-status');
             if (!source) {
-                if (status) status.innerText = 'اختر تسجيلًا للأذان أو أدخل رابط HTTPS صالحًا قبل موعد الصلاة.';
+                if (status) status.innerText = 'اختر أذانًا قبل موعد الصلاة.';
                 return;
             }
             audio.src = source;
@@ -619,6 +608,20 @@ async function fetchWeatherForecast() {
     }
 }
 
+let radioHls = null;
+function attachRadioSource(audio, url) {
+    if (!audio) return;
+    if (radioHls) { try { radioHls.destroy(); } catch (e) {} radioHls = null; }
+    const isHls = /\.m3u8(\?|$)/.test(url);
+    if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
+        radioHls = new Hls({ enableWorker: false, lowLatencyMode: false });
+        radioHls.loadSource(url);
+        radioHls.attachMedia(audio);
+    } else {
+        audio.src = url;
+    }
+}
+
 function setupMosqueAndRadioControls() {
     const quranBtn = document.getElementById('quran-radio-btn');
     const quranAudio = document.getElementById('quran-radio-audio');
@@ -633,12 +636,12 @@ function setupMosqueAndRadioControls() {
             selectedRadioStation = RADIO_STATIONS[stationSelect.value] ? stationSelect.value : 'qatar';
             localStorage.setItem('dohatv_radio_station', selectedRadioStation);
             if (quranAudio) {
-                quranAudio.src = currentStation().url;
+                attachRadioSource(quranAudio, currentStation().url);
             }
             const span = quranBtn ? quranBtn.querySelector('span') : null;
             if (quranRadioPlaying && quranAudio) {
                 if (quranStatus) quranStatus.innerText = `جارٍ الاتصال ببث ${currentStation().name}...`;
-                quranAudio.load();
+                if (!radioHls) quranAudio.load();
                 quranAudio.play().then(() => {
                     if (span) span.innerText = `${currentStation().name}: تعمل`;
                     if (quranStatus) quranStatus.innerText = `${currentStation().name} تعمل.`;
@@ -656,7 +659,7 @@ function setupMosqueAndRadioControls() {
 
     if (quranBtn && quranAudio) {
         quranAudio.volume = 1;
-        quranAudio.src = currentStation().url;
+        attachRadioSource(quranAudio, currentStation().url);
         quranAudio.addEventListener('error', () => {
             quranRadioPlaying = false;
             const span = quranBtn.querySelector('span');
@@ -669,7 +672,7 @@ function setupMosqueAndRadioControls() {
             const span = quranBtn.querySelector('span');
             if (quranRadioPlaying) {
                 if (quranStatus) quranStatus.innerText = `جارٍ الاتصال ببث ${currentStation().name}...`;
-                quranAudio.load();
+                if (!radioHls) quranAudio.load();
                 quranAudio.play().then(() => {
                     if (span) span.innerText = `${currentStation().name}: تعمل`;
                     if (quranStatus) quranStatus.innerText = `${currentStation().name} تعمل.`;
@@ -752,66 +755,23 @@ function setupThemeAndAudioControls() {
     const azanAudio = document.getElementById('azan-audio');
     const azanStatus = document.getElementById('azan-status');
     const adhanSourceSelect = document.getElementById('adhan-source-select');
-    const customAdhanInput = document.getElementById('adhan-custom-source-input');
     const savedSourceId = localStorage.getItem('dohatv_adhan_source');
-    const savedCustomUrl = normalizeHttpsUrl(
-        localStorage.getItem('dohatv_adhan_custom_url') || localStorage.getItem('dohatv_adhan_url') || ''
-    );
-    const selectedSourceId = savedSourceId === 'custom' || ADHAN_SOURCES[savedSourceId]
-        ? savedSourceId
-        : savedCustomUrl ? 'custom' : 'qatar';
-
+    const selectedSourceId = ADHAN_SOURCES[savedSourceId] ? savedSourceId : 'makkah';
+    localStorage.removeItem('dohatv_adhan_custom_url');
+    localStorage.removeItem('dohatv_adhan_url');
+    if (!ADHAN_SOURCES[savedSourceId]) localStorage.setItem('dohatv_adhan_source', selectedSourceId);
     if (adhanSourceSelect) adhanSourceSelect.value = selectedSourceId;
-    if (customAdhanInput) {
-        customAdhanInput.hidden = selectedSourceId !== 'custom';
-        customAdhanInput.value = savedCustomUrl || '';
-    }
-    const initialAdhanUrl = getSelectedAdhanUrl();
+    const initialAdhanUrl = getAdhanSourceUrl(selectedSourceId);
     if (initialAdhanUrl && azanAudio) azanAudio.src = initialAdhanUrl;
-    if (savedSourceId && savedSourceId !== 'custom' && !ADHAN_SOURCES[savedSourceId]) {
-        localStorage.removeItem('dohatv_adhan_source');
-        if (azanStatus) azanStatus.innerText = 'تم تجاهل اختيار أذان محفوظ غير صالح.';
-    }
 
     if (adhanSourceSelect) {
         adhanSourceSelect.addEventListener('change', () => {
-            const sourceId = ADHAN_SOURCES[adhanSourceSelect.value] ? adhanSourceSelect.value : 'custom';
+            const sourceId = ADHAN_SOURCES[adhanSourceSelect.value] ? adhanSourceSelect.value : 'makkah';
             adhanSourceSelect.value = sourceId;
             localStorage.setItem('dohatv_adhan_source', sourceId);
-            if (customAdhanInput) customAdhanInput.hidden = sourceId !== 'custom';
-
-            const source = getSelectedAdhanUrl();
-            if (source) {
-                if (azanAudio) azanAudio.src = source;
-                if (azanStatus) {
-                    azanStatus.innerText = sourceId === 'custom'
-                        ? 'تم حفظ مصدر الأذان المخصص.'
-                        : `تم اختيار ${ADHAN_SOURCES[sourceId].label}.`;
-                }
-            } else {
-                if (azanAudio) azanAudio.removeAttribute('src');
-                if (azanStatus) azanStatus.innerText = 'أدخل رابط HTTPS مباشرًا لملف الأذان المخصص.';
-                customAdhanInput?.focus();
-            }
-        });
-    }
-    if (customAdhanInput) {
-        customAdhanInput.addEventListener('change', () => {
-            const value = customAdhanInput.value.trim();
-            const normalizedSource = normalizeHttpsUrl(value);
-            if (!normalizedSource) {
-                if (azanAudio) azanAudio.removeAttribute('src');
-                if (azanStatus) azanStatus.innerText = 'استخدم رابط HTTPS صالحًا ومباشرًا لملف صوت الأذان.';
-                return;
-            }
-
-            customAdhanInput.value = normalizedSource;
-            localStorage.setItem('dohatv_adhan_source', 'custom');
-            localStorage.setItem('dohatv_adhan_custom_url', normalizedSource);
-            localStorage.setItem('dohatv_adhan_url', normalizedSource);
-            if (adhanSourceSelect) adhanSourceSelect.value = 'custom';
-            if (azanAudio) azanAudio.src = normalizedSource;
-            if (azanStatus) azanStatus.innerText = 'تم حفظ مصدر الأذان. اضغط تجربة الأذان للتحقق من تشغيله.';
+            const source = getAdhanSourceUrl(sourceId);
+            if (azanAudio && source) azanAudio.src = source;
+            if (azanStatus) azanStatus.innerText = `تم اختيار أذان ${ADHAN_SOURCES[sourceId].label}.`;
         });
     }
     if (azanAudio) {
@@ -824,8 +784,7 @@ function setupThemeAndAudioControls() {
         previewAzanBtn.addEventListener('click', () => {
             const source = getSelectedAdhanUrl();
             if (!source || !azanAudio) {
-                if (azanStatus) azanStatus.innerText = 'اختر مصدرًا أو أدخل رابط HTTPS صالحًا لملف صوت الأذان أولًا.';
-                if (adhanSourceSelect?.value === 'custom') customAdhanInput?.focus();
+                if (azanStatus) azanStatus.innerText = 'اختر أذانًا أولًا.';
                 return;
             }
             azanAudio.src = source;
@@ -854,7 +813,10 @@ function chooseDirectionalFocus(current, candidates, direction) {
         const primary = direction === 'left' ? -dx : direction === 'right' ? dx : direction === 'up' ? -dy : dy;
         if (primary <= 1) continue;
         const secondary = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
-        const score = primary + secondary * 1.7;
+        const overlap = (direction === 'left' || direction === 'right')
+            ? Math.min(origin.bottom, rect.bottom) - Math.max(origin.top, rect.top)
+            : Math.min(origin.right, rect.right) - Math.max(origin.left, rect.left);
+        const score = primary + secondary * 1.7 - (overlap > 0 ? Math.min(overlap, 200) * 0.5 : 0);
         if (score < bestScore) { best = candidate; bestScore = score; }
     }
     return best;
@@ -893,8 +855,8 @@ function setupRemoteNavigation() {
         }
         let current = items.includes(active) ? active : (lastFocused && items.includes(lastFocused) ? lastFocused : items[0]);
         const direction = ({ArrowLeft: 'left', Left: 'left', ArrowRight: 'right', Right: 'right', ArrowUp: 'up', Up: 'up', ArrowDown: 'down', Down: 'down'})[e.key];
-        if (current.tagName === 'SELECT' && direction) {
-            const delta = direction === 'left' || direction === 'up' ? -1 : 1;
+        if (current.tagName === 'SELECT' && (direction === 'left' || direction === 'right')) {
+            const delta = direction === 'left' ? -1 : 1;
             current.selectedIndex = (current.selectedIndex + delta + current.options.length) % current.options.length;
             current.dispatchEvent(new Event('change'));
             e.preventDefault();
@@ -902,7 +864,8 @@ function setupRemoteNavigation() {
         }
         if (direction) {
             const next = chooseDirectionalFocus(current, items, direction);
-            if (next) { next.focus(); e.preventDefault(); }
+            if (next) { next.focus(); if (next.scrollIntoView) next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+            e.preventDefault();
             return;
         }
         if (e.key === 'Enter' || e.key === 'Select' || e.keyCode === 13) {

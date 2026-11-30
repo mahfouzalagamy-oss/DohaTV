@@ -23,14 +23,10 @@
                 <label class="glass-control-item adhan-source-control" title="اختر تسجيل الأذان المناسب">
                     <span class="control-icon">🕌</span>
                     <select id="adhan-source-select" class="tv-glass-input tv-nav" aria-label="اختيار مصدر الأذان">
-                        <option value="qatar">قطر — أحمد العمادي</option>
-                        <option value="egypt">مصر — عبد الباسط عبد الصمد</option>
-                        <option value="makkah">مكة المكرمة — أذان الفجر</option>
-                        <option value="madinah">المدينة المنورة — أذان الحرم</option>
-                        <option value="custom">رابط صوت مخصص…</option>
+                        <option value="makkah">مكة المكرمة</option>
+                        <option value="madinah">المدينة المنورة</option>
+                        <option value="egypt">عبد الباسط عبد الصمد</option>
                     </select>
-                    <input id="adhan-custom-source-input" class="tv-glass-input tv-nav" type="url" inputmode="url"
-                           placeholder="رابط HTTPS مباشر للأذان" aria-label="رابط HTTPS مخصص لملف الأذان" hidden>
                 </label>
                 <button id="adhan-preview-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="تجربة مصدر الأذان">
                     ▶ <span>تجربة الأذان</span>
@@ -55,7 +51,7 @@
                 <button id="quran-radio-btn" class="glass-control-item glass-btn tv-nav" tabindex="0" title="تشغيل أو إيقاف البث المباشر للمحطة المختارة">
                     ▶ <span>تشغيل الإذاعة</span>
                 </button>
-                <audio id="quran-radio-audio" src="https://live.kwikmotion.com/qmcqatarradiolive/qatarradio/playlist.m3u8" preload="none"></audio>
+                <audio id="quran-radio-audio" preload="none"></audio>
                 <span id="quran-radio-status" class="sr-only" aria-live="polite"></span>
 
                 <label class="glass-control-item perf-select-control" title="وضع الأداء">
@@ -227,6 +223,7 @@
         </div>
     </div>
 
+    <script src="hls.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

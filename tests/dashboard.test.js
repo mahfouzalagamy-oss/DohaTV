@@ -124,45 +124,32 @@ test('accepts only HTTPS audio URLs for the adhan source', () => {
     assert.equal(vm.runInContext("normalizeHttpsUrl('not a URL')", dashboard.context), null);
 });
 
-test('provides verified Qatar, Egypt, Mecca, and Medina adhan recordings', () => {
+test('offers exactly three adhan recordings: Makkah, Madinah, Abdulbasit', () => {
     const dashboard = createDashboard(async () => { throw new Error('not used'); });
-    const sources = vm.runInContext(`({
-        egypt: getAdhanSourceUrl('egypt'),
-        makkah: getAdhanSourceUrl('makkah'),
-        madinah: getAdhanSourceUrl('madinah'),
-        qatar: getAdhanSourceUrl('qatar'),
-        invalid: getAdhanSourceUrl('unknown')
-    })`, dashboard.context);
+    const ids = vm.runInContext('Object.keys(ADHAN_SOURCES)', dashboard.context);
+    assert.deepEqual([...ids].sort(), ['egypt', 'madinah', 'makkah']);
+    const sources = vm.runInContext(`({ egypt: getAdhanSourceUrl('egypt'), makkah: getAdhanSourceUrl('makkah'), madinah: getAdhanSourceUrl('madinah'), invalid: getAdhanSourceUrl('unknown') })`, dashboard.context);
     const repositoryCommit = 'b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b';
-
-    for (const sourceId of ['egypt', 'makkah', 'madinah', 'qatar']) {
-        assert.match(sources[sourceId], new RegExp(`^https://raw\\.githubusercontent\\.com/Kiwifu/adhan-mp3/${repositoryCommit}/`));
+    for (const id of ['egypt', 'makkah', 'madinah']) {
+        assert.match(sources[id], new RegExp(`^https://raw\\.githubusercontent\\.com/Kiwifu/adhan-mp3/${repositoryCommit}/`));
     }
-    assert.match(decodeURIComponent(new URL(sources.egypt).pathname), /عبد_الباسط_عبد_الصمد/);
-    assert.match(decodeURIComponent(new URL(sources.makkah).pathname), /الحرم_المكي/);
-    assert.match(decodeURIComponent(new URL(sources.madinah).pathname), /المدينة_المنورة/);
-    assert.match(decodeURIComponent(new URL(sources.qatar).pathname), /أحمد_العمادي/);
     assert.equal(sources.invalid, null);
-
     const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-    for (const sourceId of ['egypt', 'makkah', 'madinah', 'qatar']) {
-        assert.match(html, new RegExp(`<option value="${sourceId}">`));
-    }
+    for (const id of ['egypt', 'makkah', 'madinah']) assert.match(html, new RegExp(`<option value="${id}">`));
+    const adhanSelect = html.slice(html.indexOf('id="adhan-source-select"'), html.indexOf('</select>', html.indexOf('id="adhan-source-select"')));
+    assert.doesNotMatch(adhanSelect, /value="custom"|value="qatar"/);
+    assert.doesNotMatch(html, /adhan-custom-source-input/);
 });
 
 test('selecting an adhan preset saves and plays the matching recording', () => {
     const dashboard = createDashboard(async () => { throw new Error('not used'); });
-
     vm.runInContext('setupThemeAndAudioControls()', dashboard.context);
     const sourceSelect = dashboard.elements.get('adhan-source-select');
     const audio = dashboard.elements.get('azan-audio');
-
-    assert.equal(sourceSelect.value, 'qatar');
-    assert.equal(audio.src, vm.runInContext("getAdhanSourceUrl('qatar')", dashboard.context));
-
+    assert.equal(sourceSelect.value, 'makkah');
+    assert.equal(audio.src, vm.runInContext("getAdhanSourceUrl('makkah')", dashboard.context));
     sourceSelect.value = 'madinah';
     sourceSelect.listeners.change();
-
     assert.equal(audio.src, vm.runInContext("getAdhanSourceUrl('madinah')", dashboard.context));
     assert.equal(dashboard.storedValues.get('dohatv_adhan_source'), 'madinah');
 });
